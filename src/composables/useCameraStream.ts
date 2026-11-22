@@ -13,6 +13,12 @@ export type CameraStatus = 'idle' | 'starting' | 'ready' | 'denied' | 'unavailab
 
 type TorchCapabilities = MediaTrackCapabilities & { torch?: boolean }
 type TorchConstraint = MediaTrackConstraintSet & { torch?: boolean }
+type TorchSettings = MediaTrackSettings & { torch?: boolean }
+
+function readTorchSupport(track: MediaStreamTrack | undefined): boolean {
+  const capabilities = (track?.getCapabilities?.() ?? {}) as TorchCapabilities
+  return Boolean(capabilities.torch)
+}
 
 /**
  * Opens the device camera inside the page (getUserMedia), with camera switch,
@@ -48,10 +54,21 @@ export function useCameraStream(video: Ref<HTMLVideoElement | null>) {
       }
 
       const track = media.getVideoTracks()[0]
-      const capabilities = (track?.getCapabilities?.() ?? {}) as TorchCapabilities
-      torchSupported.value = Boolean(capabilities.torch)
+      torchSupported.value = readTorchSupport(track)
       torchOn.value = false
       status.value = 'ready'
+
+      if (!torchSupported.value && video.value) {
+        video.value.addEventListener(
+          'loadeddata',
+          () => {
+            if (stream.value === media) {
+              torchSupported.value = readTorchSupport(track)
+            }
+          },
+          { once: true },
+        )
+      }
     } catch (error) {
       const name = error instanceof DOMException ? error.name : ''
       status.value = name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'unavailable'
@@ -80,8 +97,15 @@ export function useCameraStream(video: Ref<HTMLVideoElement | null>) {
     }
 
     const next = !torchOn.value
-    await track.applyConstraints({ advanced: [{ torch: next } as TorchConstraint] }).catch(() => undefined)
-    torchOn.value = next
+
+    try {
+      await track.applyConstraints({ advanced: [{ torch: next } as TorchConstraint] })
+    } catch {
+      await track.applyConstraints({ torch: next } as TorchConstraint).catch(() => undefined)
+    }
+
+    const applied = (track.getSettings?.() ?? {}) as TorchSettings
+    torchOn.value = typeof applied.torch === 'boolean' ? applied.torch : next
   }
 
   async function capture(fileName: string): Promise<File | null> {

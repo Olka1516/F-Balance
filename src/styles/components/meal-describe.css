@@ -15,6 +15,7 @@
   gap: var(--space-sm);
   min-height: 14rem;
   padding: var(--space-md) var(--space-lg);
+  position: relative;
 }
 
 .meal-describe__field:focus-within {
@@ -88,9 +89,24 @@
   width: 100%;
 }
 
-.meal-describe__status {
+.meal-describe__busy {
+  align-items: center;
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+}
+
+.meal-describe__busy .app-loader {
+  padding: 0;
+}
+
+.meal-describe__busy-text {
   color: var(--color-text-muted);
-  font-size: 0.875rem;
-  margin: 0;
-  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }

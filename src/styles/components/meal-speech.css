@@ -65,12 +65,18 @@
 
 .meal-speech__pulse {
   animation: meal-speech-pulse 1.4s ease-out infinite;
-  background: var(--color-primary-bright);
+  background: var(--color-macro-protein);
   border-radius: var(--radius-full);
-  height: 4.75rem;
+  height: 2.5rem;
   left: 0;
+  pointer-events: none;
   position: absolute;
   top: 0;
+  width: 2.5rem;
+}
+
+.meal-speech--large .meal-speech__pulse {
+  height: 4.75rem;
   width: 4.75rem;
 }
 
@@ -85,6 +91,10 @@
 .app-dark .meal-speech__button {
   background: var(--color-on-dark-soft);
   color: var(--color-on-dark);
+}
+
+.app-dark .meal-speech__button--active {
+  background: var(--color-macro-protein);
 }
 
 .app-dark .meal-speech__error {

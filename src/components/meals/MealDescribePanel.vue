@@ -10,6 +10,10 @@
         :maxlength="AI_TEXT_MAX_LENGTH"
         :disabled="analyzing"
       />
+      <span v-if="analyzing" class="meal-describe__busy">
+        <AppLoader :label="t('meals.ai.analyzing')" />
+        <span class="meal-describe__busy-text" aria-hidden="true">{{ t('meals.ai.analyzing') }}</span>
+      </span>
     </label>
 
     <div class="meal-describe__actions">
@@ -33,8 +37,6 @@
         <span class="meal-describe__icon" aria-hidden="true" v-html="iconArrow" />
       </button>
     </div>
-
-    <p v-if="analyzing" class="meal-describe__status" role="status">{{ t('meals.ai.analyzing') }}</p>
   </div>
 </template>
 
@@ -43,6 +45,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import iconArrow from '@/assets/icons/arrow-right.svg?raw'
 import iconClose from '@/assets/icons/close.svg?raw'
+import AppLoader from '@/components/common/AppLoader.vue'
 import MealSpeechButton from '@/components/meals/MealSpeechButton.vue'
 import { AI_TEXT_MAX_LENGTH, AI_TEXT_MIN_LENGTH } from '@/constants/ai'
 import '@/styles/components/meal-describe.css'

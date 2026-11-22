@@ -9,7 +9,8 @@
   position: relative;
 }
 
-.meal-camera__video {
+.meal-camera__video,
+.meal-camera__still {
   height: 100%;
   inset: 0;
   object-fit: cover;
@@ -17,18 +18,33 @@
   width: 100%;
 }
 
-.meal-camera__video--mirrored {
+.meal-camera__video--mirrored,
+.meal-camera__still--mirrored {
   transform: scaleX(-1);
+}
+
+.meal-camera__stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+
+.meal-camera__viewport {
+  align-items: center;
+  container-type: size;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-height: 0;
+  pointer-events: none;
 }
 
 .meal-camera__frame {
   aspect-ratio: 1;
-  left: 50%;
-  pointer-events: none;
-  position: absolute;
-  top: 42%;
-  transform: translate(-50%, -50%);
-  width: min(78%, 22rem);
+  position: relative;
+  width: min(78cqw, 22rem, calc(100cqh - var(--space-lg)));
 }
 
 .meal-camera__corner {
@@ -79,7 +95,7 @@
   flex-direction: column;
   gap: var(--space-md);
   justify-content: center;
-  padding: var(--space-xl) var(--space-lg) 14rem;
+  padding: var(--space-xl) var(--space-lg);
   text-align: center;
 }
 
@@ -122,6 +138,10 @@
   text-align: center;
 }
 
+.meal-camera__hint--hidden {
+  visibility: hidden;
+}
+
 .meal-camera__busy {
   align-items: center;
   background: var(--color-scrim);
@@ -131,18 +151,18 @@
   inset: 0;
   justify-content: center;
   position: absolute;
+  z-index: 2;
 }
 
 .meal-camera__controls {
   background: linear-gradient(180deg, transparent 0%, var(--color-scrim) 30%);
-  bottom: 0;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: var(--space-md);
-  left: 0;
   padding: var(--space-xl) var(--space-md) max(var(--space-lg), env(safe-area-inset-bottom));
-  position: absolute;
-  right: 0;
+  position: relative;
+  z-index: 1;
 }
 
 .meal-camera__note {
@@ -219,6 +239,7 @@
   position: absolute;
   right: var(--space-md);
   top: max(var(--space-md), env(safe-area-inset-top));
+  z-index: 4;
 }
 
 .meal-camera__icon {

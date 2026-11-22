@@ -10,8 +10,16 @@
 .add-meal-page--camera {
   background: var(--color-camera-bg);
   color: var(--color-on-dark);
-  height: 100dvh;
+  inset: 0;
+  min-height: 0;
   overflow: hidden;
+  overscroll-behavior: none;
+  position: fixed;
+  touch-action: manipulation;
+}
+
+.add-meal-page--camera .meal-camera__stage {
+  padding-top: calc(max(var(--space-md), env(safe-area-inset-top)) + var(--touch-target-min) + var(--space-sm));
 }
 
 .add-meal-page__header {
@@ -190,7 +198,6 @@
   gap: var(--space-xs);
   left: 50%;
   max-width: calc(100% - var(--space-lg));
-  overflow-x: auto;
   padding: var(--space-xs);
   position: fixed;
   transform: translateX(-50%);
@@ -204,28 +211,32 @@
 }
 
 .add-meal-page--camera .meal-camera__controls {
-  padding-bottom: calc(max(var(--space-md), env(safe-area-inset-bottom)) + 3.5rem);
+  padding-bottom: calc(max(var(--space-md), env(safe-area-inset-bottom)) + var(--touch-target-min) + var(--space-lg));
 }
 
 .add-meal-page__mode {
+  align-items: center;
   background: transparent;
   border: none;
   border-radius: var(--radius-full);
   color: var(--color-text-muted);
   cursor: pointer;
+  display: inline-flex;
   flex-shrink: 0;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  min-height: 2.5rem;
-  padding: 0 var(--space-md);
-  white-space: nowrap;
+  height: var(--touch-target-min);
+  justify-content: center;
+  padding: 0;
+  width: calc(var(--touch-target-min) + var(--space-sm));
+}
+
+.add-meal-page__mode .add-meal-page__icon {
+  height: 1.375rem;
+  width: 1.375rem;
 }
 
 .add-meal-page__mode--active {
   background: var(--color-button-primary);
   color: var(--color-on-dark);
-  font-weight: 700;
 }
 
 .add-meal-page--camera .add-meal-page__mode {

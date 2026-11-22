@@ -1,6 +1,6 @@
 <template>
   <span v-if="isSupported" class="meal-speech" :class="`meal-speech--${size}`">
-    <span v-if="isListening && size === 'large'" class="meal-speech__pulse" aria-hidden="true" />
+    <span v-if="isListening" class="meal-speech__pulse" aria-hidden="true" />
     <button
       type="button"
       class="meal-speech__button"

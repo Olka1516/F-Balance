@@ -115,9 +115,11 @@
             class="add-meal-page__mode"
             :class="{ 'add-meal-page__mode--active': activeTab === tab }"
             :aria-current="activeTab === tab ? 'page' : undefined"
+            :aria-label="t(`meals.add.tabs.${tab}`)"
+            :title="t(`meals.add.tabs.${tab}`)"
             @click="selectTab(tab)"
           >
-            {{ t(`meals.add.tabs.${tab}`) }}
+            <span class="add-meal-page__icon" aria-hidden="true" v-html="ENTRY_TAB_ICONS[tab]" />
           </button>
         </nav>
       </template>
@@ -130,7 +132,12 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import iconChevronLeft from '@/assets/icons/chevron-left.svg?raw'
+import iconCamera from '@/assets/icons/camera.svg?raw'
 import iconClose from '@/assets/icons/close.svg?raw'
+import iconDescribe from '@/assets/icons/describe.svg?raw'
+import iconEdit from '@/assets/icons/edit.svg?raw'
+import iconSearch from '@/assets/icons/search.svg?raw'
+import iconStar from '@/assets/icons/star.svg?raw'
 import AppButton from '@/components/common/AppButton.vue'
 import AppLoader from '@/components/common/AppLoader.vue'
 import AppPageShell from '@/components/common/AppPageShell.vue'
@@ -166,6 +173,14 @@ import {
 } from '@/utils/mealForm'
 import { resolveMealTypeFromHour } from '@/utils/savedMeals'
 import '@/styles/views/add-meal.css'
+
+const ENTRY_TAB_ICONS: Record<AddMealEntryTab, string> = {
+  photo: iconCamera,
+  text: iconDescribe,
+  search: iconSearch,
+  saved: iconStar,
+  manual: iconEdit,
+}
 
 const { t, locale } = useI18n()
 const route = useRoute()

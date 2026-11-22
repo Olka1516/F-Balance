@@ -134,8 +134,8 @@ router.beforeEach(async (to) => {
   ) {
     const destination = await resolvePostAuthRoute(user.value.id)
 
-    if (destination === ROUTE_NAMES.addMeal) {
-      return { name: ROUTE_NAMES.addMeal }
+    if (destination === ROUTE_NAMES.dashboard) {
+      return { name: ROUTE_NAMES.dashboard }
     }
   }
 
