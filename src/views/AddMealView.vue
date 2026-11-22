@@ -16,7 +16,11 @@
 
       <AppLoader v-if="isLoadingMeal" />
 
-      <div v-else-if="isReview" class="add-meal-page__body add-meal-page__review">
+      <div
+        v-else-if="showForm"
+        class="add-meal-page__body add-meal-page__review"
+        :class="{ 'add-meal-page__review--with-modes': isManualEntry }"
+      >
         <img
           v-if="showPhotoPreview"
           class="add-meal-page__photo"
@@ -106,23 +110,23 @@
         >
           {{ ai.errorMessage.value }}
         </p>
-
-        <nav class="add-meal-page__modes" :aria-label="t('meals.add.modesAria')">
-          <button
-            v-for="tab in ADD_MEAL_ENTRY_TABS"
-            :key="tab"
-            type="button"
-            class="add-meal-page__mode"
-            :class="{ 'add-meal-page__mode--active': activeTab === tab }"
-            :aria-current="activeTab === tab ? 'page' : undefined"
-            :aria-label="t(`meals.add.tabs.${tab}`)"
-            :title="t(`meals.add.tabs.${tab}`)"
-            @click="selectTab(tab)"
-          >
-            <span class="add-meal-page__icon" aria-hidden="true" v-html="ENTRY_TAB_ICONS[tab]" />
-          </button>
-        </nav>
       </template>
+
+      <nav v-if="!isReview && !isLoadingMeal" class="add-meal-page__modes" :aria-label="t('meals.add.modesAria')">
+        <button
+          v-for="tab in ADD_MEAL_ENTRY_TABS"
+          :key="tab"
+          type="button"
+          class="add-meal-page__mode"
+          :class="{ 'add-meal-page__mode--active': activeTab === tab }"
+          :aria-current="activeTab === tab ? 'page' : undefined"
+          :aria-label="t(`meals.add.tabs.${tab}`)"
+          :title="t(`meals.add.tabs.${tab}`)"
+          @click="selectTab(tab)"
+        >
+          <span class="add-meal-page__icon" aria-hidden="true" v-html="ENTRY_TAB_ICONS[tab]" />
+        </button>
+      </nav>
     </div>
   </AppPageShell>
 </template>
@@ -226,6 +230,8 @@ const ai = useMealAiAnalysis({
 
 const isReview = computed(() => isEditMode.value || step.value === 'review')
 const isCameraStep = computed(() => !isReview.value && activeTab.value === 'photo')
+const isManualEntry = computed(() => !isReview.value && activeTab.value === 'manual')
+const showForm = computed(() => isReview.value || isManualEntry.value)
 const canRefine = computed(() => foodSource.value === FOOD_SOURCE_AI && ai.source.value !== null)
 const showPhotoPreview = computed(() => canRefine.value && ai.source.value === 'photo')
 
@@ -299,12 +305,12 @@ function openReview(): void {
 function selectTab(tab: AddMealEntryTab): void {
   ai.clearError()
 
-  if (tab === 'manual') {
+  if (tab === 'manual' && foodSource.value !== FOOD_SOURCE_MANUAL) {
     form.value = { ...createEmptyMealForm(), mealType: form.value.mealType }
     foodSource.value = FOOD_SOURCE_MANUAL
     entryNotice.value = ''
-    openReview()
-    return
+    formError.value = ''
+    formSuccess.value = ''
   }
 
   activeTab.value = tab

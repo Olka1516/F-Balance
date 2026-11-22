@@ -4,7 +4,11 @@
   bottom: 0;
   box-shadow: 0 -1px 6px color-mix(in srgb, var(--color-text) 6%, transparent);
   left: 0;
-  padding: var(--space-xs) var(--space-xs) max(var(--space-xs), env(safe-area-inset-bottom));
+  padding:
+    var(--space-xs)
+    max(var(--space-md), env(safe-area-inset-right))
+    max(var(--space-sm), env(safe-area-inset-bottom))
+    max(var(--space-md), env(safe-area-inset-left));
   position: fixed;
   right: 0;
   z-index: 20;
@@ -36,9 +40,17 @@
   gap: 0.15rem;
   justify-content: center;
   min-height: var(--touch-target-min);
-  padding: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-xs) 0;
   text-align: center;
   text-decoration: none;
+}
+
+.app-nav__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .app-nav__link:hover {
