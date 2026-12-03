@@ -32,3 +32,5 @@ Thumbs.db
 .cursor/
 AGENTS.md
 supabase/.temp/
+
+PLAN-*.md
