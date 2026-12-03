@@ -2,6 +2,7 @@
   "title": "Meals",
   "add": {
     "editTitle": "Edit meal",
+    "forDay": "Day: {day}",
     "tabs": {
       "photo": "Photo",
       "text": "Describe",
@@ -80,10 +81,7 @@
     "title": "My meals",
     "addNew": "New meal",
     "edit": "Edit",
-    "duplicate": "Duplicate",
-    "delete": "Delete",
-    "copySuffix": "copy",
-    "duplicateSuccess": "Copy created"
+    "delete": "Delete"
   },
   "fields": {
     "name": "Name",

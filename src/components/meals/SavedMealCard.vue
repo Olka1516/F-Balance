@@ -42,9 +42,6 @@
           <button type="button" role="menuitem" class="saved-meal-card__menu-item" @click="pick('edit')">
             {{ t('meals.myMeals.edit') }}
           </button>
-          <button type="button" role="menuitem" class="saved-meal-card__menu-item" @click="pick('duplicate')">
-            {{ t('meals.myMeals.duplicate') }}
-          </button>
           <button
             type="button"
             role="menuitem"
@@ -105,7 +102,6 @@ const emit = defineEmits<{
   add: []
   favorite: []
   edit: []
-  duplicate: []
   delete: []
 }>()
 
@@ -136,13 +132,11 @@ const macroAria = computed(() =>
   }),
 )
 
-function pick(action: 'edit' | 'duplicate' | 'delete'): void {
+function pick(action: 'edit' | 'delete'): void {
   menuOpen.value = false
 
   if (action === 'edit') {
     emit('edit')
-  } else if (action === 'duplicate') {
-    emit('duplicate')
   } else {
     emit('delete')
   }

@@ -66,6 +66,8 @@
           @open="openDay"
         />
 
+        <ProgressBalanceCard v-if="balance" :balance="balance" :goal="profile?.goal ?? null" />
+
         <section class="progress-page__macros" :aria-labelledby="macrosTitleId">
           <h2 :id="macrosTitleId" class="progress-page__section-title">
             {{ t('dashboard.progressPage.avgMacros') }}
@@ -95,6 +97,7 @@ import AppEmptyState from '@/components/common/AppEmptyState.vue'
 import AppLoader from '@/components/common/AppLoader.vue'
 import AppPageShell from '@/components/common/AppPageShell.vue'
 import DashboardMacros from '@/components/dashboard/DashboardMacros.vue'
+import ProgressBalanceCard from '@/components/progress/ProgressBalanceCard.vue'
 import ProgressCaloriesChart from '@/components/progress/ProgressCaloriesChart.vue'
 import ProgressSummary from '@/components/progress/ProgressSummary.vue'
 import ProgressWeightCard from '@/components/progress/ProgressWeightCard.vue'
@@ -116,6 +119,8 @@ import {
   listPeriodLocalDates,
   parseLocalDateKey,
 } from '@/utils/dashboard'
+import { tryCalculateNutritionTargets } from '@/utils/nutritionTargets'
+import { buildProgressBalance } from '@/utils/progressBalance'
 import '@/styles/views/progress.css'
 
 const { t } = useI18n()
@@ -157,6 +162,30 @@ const macroTargets = computed(() => ({
   fat: profile.value?.dailyFat ?? null,
   carbs: profile.value?.dailyCarbs ?? null,
 }))
+
+const balance = computed(() => {
+  const current = profile.value
+
+  if (!current) {
+    return null
+  }
+
+  return buildProgressBalance({
+    average: stats.value.average,
+    maintenance:
+      tryCalculateNutritionTargets({
+        sex: current.sex,
+        age: current.age,
+        weight: current.weight,
+        height: current.height,
+        activityLevel: current.activityLevel,
+        goal: current.goal,
+        pace: current.pace,
+      })?.maintenance ?? null,
+    goal: current.goal,
+    targets: macroTargets.value,
+  })
+})
 
 const rangeLabel = computed(() => {
   const first = parseLocalDateKey(dates.value[0] ?? todayKey)

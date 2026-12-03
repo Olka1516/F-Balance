@@ -55,7 +55,7 @@ export const AI_PHOTO_MAX_INPUT_BYTES = 5 * 1024 * 1024
 /**
  * Maximum longest image side after downscale.
  */
-export const AI_PHOTO_MAX_DIMENSION = 1024
+export const AI_PHOTO_MAX_DIMENSION = 768
 
 /**
  * JPEG quality used when compressing photos for AI.

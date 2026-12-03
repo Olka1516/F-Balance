@@ -31,6 +31,9 @@
   "meals": {
     "title": "Meals",
     "edit": "Edit meal",
+    "remove": "Remove from day",
+    "removeConfirm": "Remove “{name}” from this day? The saved meal stays.",
+    "removeError": "Could not remove. Try again",
     "macros": "{calories} kcal · P {protein} · F {fat} · C {carbs}",
     "macrosShort": "P {protein} · F {fat} · C {carbs}",
     "servings": "×{count}",
@@ -70,7 +73,26 @@
     "weightReached": "Target weight reached",
     "weightToTarget": "{value} kg to go (target {target} kg)",
     "emptyTitle": "Nothing logged in this period yet",
-    "emptyMessage": "Add a meal and your progress will show up here."
+    "emptyMessage": "Add a meal and your progress will show up here.",
+    "balance": {
+      "title": "Period balance",
+      "trend": {
+        "lose": "You are in a calorie deficit",
+        "maintain": "You are close to maintenance",
+        "gain": "You are in a calorie surplus"
+      },
+      "diff": "{value} kcal a day vs maintenance · about {kg} kg a week",
+      "nearMaintenance": "Your average day is close to maintenance",
+      "goalMatch": "This matches your goal — {goal}",
+      "goalMismatch": "Your goal is to {goal}, but the average day points the other way",
+      "goal": {
+        "lose": "lose weight",
+        "maintain": "keep your weight",
+        "gain": "gain weight"
+      },
+      "macroOk": "on target",
+      "macroDiff": "{value} g vs target"
+    }
   },
   "nextMeal": {
     "title": "What to eat · {meal}"

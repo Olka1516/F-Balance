@@ -2,6 +2,7 @@
   "title": "Страви",
   "add": {
     "editTitle": "Редагувати страву",
+    "forDay": "День: {day}",
     "tabs": {
       "photo": "Фото",
       "text": "Опис",
@@ -80,10 +81,7 @@
     "title": "Мої страви",
     "addNew": "Нова страва",
     "edit": "Редагувати",
-    "duplicate": "Дублювати",
-    "delete": "Видалити",
-    "copySuffix": "копія",
-    "duplicateSuccess": "Копію створено"
+    "delete": "Видалити"
   },
   "fields": {
     "name": "Назва",

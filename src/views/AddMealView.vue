@@ -14,6 +14,10 @@
         <span class="add-meal-page__spacer" aria-hidden="true" />
       </header>
 
+      <p v-if="dayLabel" class="add-meal-page__day">
+        {{ t('meals.add.forDay', { day: dayLabel }) }}
+      </p>
+
       <AppLoader v-if="isLoadingMeal" />
 
       <div
@@ -99,7 +103,8 @@
             v-else-if="activeTab === 'saved'"
             compact
             :meal-type="targetMealType"
-            @added="goToDashboard"
+            :date="targetDate"
+            @added="goToDay"
           />
         </div>
 
@@ -163,9 +168,12 @@ import {
   type AddMealEntryTab,
   type MealType,
 } from '@/constants/meals'
+import { DASHBOARD_DATE_QUERY } from '@/constants/routes'
 import { useMealQuery, useSaveManualMealMutation } from '@/queries/meals'
+import { useUiStore } from '@/stores/ui'
 import type { AiNutritionEstimate, FoodSearchHit, FoodSource } from '@/types'
 import { isEmptyAiEstimate } from '@/utils/aiEstimate'
+import { formatDayLabel, formatLocalDateKey, resolveDateQuery } from '@/utils/dashboard'
 import { resolveMealErrorI18nKey } from '@/utils/mealErrors'
 import {
   aiEstimateToFormValues,
@@ -203,6 +211,16 @@ const targetMealType = computed<MealType>(() => {
     ? value
     : resolveMealTypeFromHour(new Date().getHours())
 })
+const todayKey = formatLocalDateKey(new Date())
+const ui = useUiStore()
+const targetDate = computed(() =>
+  resolveDateQuery(route.query[DASHBOARD_DATE_QUERY] ?? ui.selectedDay, todayKey),
+)
+const dayLabel = computed(() =>
+  isEditMode.value || targetDate.value === todayKey
+    ? ''
+    : formatDayLabel(targetDate.value, String(locale.value)),
+)
 const saveLabel = computed(() =>
   isEditMode.value ? t('meals.add.save') : t('meals.add.saveAndLog'),
 )
@@ -253,6 +271,13 @@ const pageTitle = computed(() => {
 
   return t('meals.add.titleFor', { meal: t(`meals.${targetMealType.value}`) })
 })
+
+/**
+ * Returns to Today on the day this meal was added for.
+ */
+function goToDay(): void {
+  goToDashboard(targetDate.value)
+}
 
 const headerBackLabel = computed(() =>
   isReview.value && !isEditMode.value ? t('meals.add.back') : t('meals.add.close'),
@@ -329,7 +354,7 @@ function onHeaderBack(): void {
     return
   }
 
-  goToDashboard()
+  goToDay()
 }
 
 function onPhoto(file: File): void {
@@ -398,6 +423,7 @@ async function onSave(): Promise<void> {
       mealId: mealId.value,
       input,
       logToToday: !isEditMode.value,
+      date: targetDate.value,
     })
     formSuccess.value = isEditMode.value
       ? t('meals.add.updateSuccess')
@@ -408,7 +434,7 @@ async function onSave(): Promise<void> {
       return
     }
 
-    goToDashboard()
+    goToDay()
   } catch (error) {
     formError.value = t(
       resolveMealErrorI18nKey(error instanceof Error ? error.message : 'unknown'),

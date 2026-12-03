@@ -19,21 +19,52 @@ export function resolveMealTypeFromHour(hour: number): MealType {
 }
 
 /**
- * Saved meals ordered by when they were last logged (most recent first).
+ * Key that treats meals with the same name (any case, extra spaces) as one saved meal.
+ */
+export function mealNameKey(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
+}
+
+/**
+ * One meal per name: each "+" logs its own copy, so Saved shows only one card for them.
+ * Prefers a favourite copy, then the oldest one (the original, before any per-day edits).
+ */
+export function uniqueMealsByName(meals: readonly MealWithIngredients[]): MealWithIngredients[] {
+  const byName = new Map<string, MealWithIngredients>()
+
+  for (const meal of meals) {
+    const key = mealNameKey(meal.name)
+    const current = byName.get(key)
+    const better =
+      !current ||
+      (meal.isFavorite && !current.isFavorite) ||
+      (meal.isFavorite === current.isFavorite && meal.createdAt < current.createdAt)
+
+    if (better) {
+      byName.set(key, meal)
+    }
+  }
+
+  return [...byName.values()]
+}
+
+/**
+ * Saved meals ordered by when a meal with that name was last logged (most recent first).
  */
 export function buildRecentMeals(
   meals: MealWithIngredients[],
   entries: DailyEntryWithMeal[],
 ): MealWithIngredients[] {
-  const byId = new Map(meals.map((meal) => [meal.id, meal]))
+  const byName = new Map(meals.map((meal) => [mealNameKey(meal.name), meal]))
   const seen = new Set<string>()
   const recent: MealWithIngredients[] = []
 
   for (const entry of [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
-    const meal = byId.get(entry.mealId)
+    const key = mealNameKey(entry.meal.name)
+    const meal = byName.get(key)
 
-    if (meal && !seen.has(meal.id)) {
-      seen.add(meal.id)
+    if (meal && !seen.has(key)) {
+      seen.add(key)
       recent.push(meal)
     }
   }
@@ -48,7 +79,7 @@ export function buildRecentMeals(
  */
 export function suggestNextMeals(input: {
   meals: MealWithIngredients[]
-  todayMealIds: ReadonlySet<string>
+  todayMealNames: ReadonlySet<string>
   remainingCalories: number | null
   mealType: MealType
   dayKey: string
@@ -67,8 +98,11 @@ export function suggestNextMeals(input: {
     (meal.isFavorite ? 2 : 0) +
     (((daySeed + meal.id.charCodeAt(0) + meal.id.charCodeAt(meal.id.length - 1)) % 7) / 7)
 
-  return input.meals
-    .filter((meal) => !input.todayMealIds.has(meal.id) && meal.calories > 0 && meal.calories <= limit)
+  return uniqueMealsByName(input.meals)
+    .filter(
+      (meal) =>
+        !input.todayMealNames.has(mealNameKey(meal.name)) && meal.calories > 0 && meal.calories <= limit,
+    )
     .sort((a, b) => score(b) - score(a))
     .slice(0, input.count)
 }
@@ -95,7 +129,7 @@ export function arrangeSavedMeals(input: {
     return [...matches].sort((a, b) => a.calories - b.calories)
   }
 
-  const byNewest = [...matches].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const byNewest = [...matches].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
   if (input.sort === 'newest') {
     return byNewest

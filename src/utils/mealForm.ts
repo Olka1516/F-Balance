@@ -44,6 +44,7 @@ type MealRow = {
   fat: number | string
   carbs: number | string
   is_favorite?: boolean | null
+  created_at: string
   updated_at: string
 }
 
@@ -248,6 +249,7 @@ export function mapMealRow(row: MealRow): Meal {
     fat: Number(row.fat),
     carbs: Number(row.carbs),
     isFavorite: Boolean(row.is_favorite),
+    createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
 }
@@ -289,12 +291,6 @@ export function mapMealWithIngredientsRow(
   }
 }
 
-/**
- * Builds a duplicated meal name.
- */
-export function buildDuplicatedMealName(name: string, copyLabel: string): string {
-  return `${name} (${copyLabel})`
-}
 
 function portionString(perHundred: number | null, amountGrams: number): string {
   return perHundred == null ? '' : String(fromPerHundredGrams(perHundred, amountGrams))

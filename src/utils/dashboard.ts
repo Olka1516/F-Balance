@@ -120,6 +120,8 @@ export function buildDashboardDaySummary(
   }
 }
 
+const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
 /**
  * Parses a YYYY-MM-DD key into a local Date at midnight.
  */
@@ -127,6 +129,26 @@ export function parseLocalDateKey(dateKey: string): Date {
   const [year, month, day] = dateKey.split('-').map(Number)
 
   return new Date(year ?? 0, (month ?? 1) - 1, day ?? 1)
+}
+
+/**
+ * Reads a day from a route query value; falls back to today and never allows a future day.
+ */
+export function resolveDateQuery(value: unknown, todayKey: string): string {
+  return typeof value === 'string' && DATE_KEY_PATTERN.test(value) && value <= todayKey
+    ? value
+    : todayKey
+}
+
+/**
+ * Long weekday and date for a day key, e.g. "Tuesday, 2 December".
+ */
+export function formatDayLabel(dateKey: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(parseLocalDateKey(dateKey))
 }
 
 /**

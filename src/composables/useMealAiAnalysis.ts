@@ -150,7 +150,7 @@ export function useMealAiAnalysis(options: {
       }
 
       photo.value = await compressImageForAi(file)
-      lastText.value = ''
+      lastText.value = clarification.trim()
       revokePreview()
       photoPreviewUrl.value = URL.createObjectURL(file)
       await analyzePhoto(clarification)
@@ -174,13 +174,15 @@ export function useMealAiAnalysis(options: {
    */
   function refine(clarification: string): Promise<void> {
     return run(async () => {
+      const note = clarification.trim()
+      const combined = [lastText.value, note].filter(Boolean).join('. ')
+
       if (photo.value) {
-        await analyzePhoto(clarification)
+        await analyzePhoto(combined)
         return
       }
 
-      const note = clarification.trim()
-      await analyzeText(note ? `${lastText.value}. ${note}` : lastText.value)
+      await analyzeText(combined)
     })
   }
 

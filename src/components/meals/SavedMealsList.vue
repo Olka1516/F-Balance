@@ -63,7 +63,6 @@
         @add="onAdd(meal)"
         @favorite="toggleFavorite(meal)"
         @edit="goToAddMeal(meal.id)"
-        @duplicate="onDuplicate(meal)"
         @delete="onDelete(meal)"
       />
     </ul>
@@ -94,24 +93,25 @@ import {
   SAVED_RECENT_DAYS,
   type MealType,
   type SavedMealFilter,
+  SAVED_MEAL_SORT_DEFAULT,
   type SavedMealSort,
 } from '@/constants/meals'
 import {
   useAddMealToTodayMutation,
   useDeleteMealMutation,
-  useDuplicateMealMutation,
   useMealsQuery,
   useToggleMealFavoriteMutation,
   useWeekDailyEntriesQuery,
 } from '@/queries/meals'
 import type { MealWithIngredients } from '@/types'
 import { resolveMealErrorI18nKey } from '@/utils/mealErrors'
-import { arrangeSavedMeals, buildRecentMeals } from '@/utils/savedMeals'
+import { arrangeSavedMeals, buildRecentMeals, uniqueMealsByName } from '@/utils/savedMeals'
 import '@/styles/components/saved-meals-list.css'
 
 const props = withDefaults(
   defineProps<{
     mealType: MealType
+    date?: string
     compact?: boolean
   }>(),
   { compact: false },
@@ -130,12 +130,11 @@ const mealsQuery = useMealsQuery(userId)
 const historyQuery = useWeekDailyEntriesQuery(userId, SAVED_RECENT_DAYS)
 const addToToday = useAddMealToTodayMutation()
 const toggleFavoriteMutation = useToggleMealFavoriteMutation()
-const duplicateMeal = useDuplicateMealMutation()
 const deleteMeal = useDeleteMealMutation()
 
 const query = ref('')
 const filter = ref<SavedMealFilter>('all')
-const sort = ref<SavedMealSort>('recent')
+const sort = ref<SavedMealSort>(SAVED_MEAL_SORT_DEFAULT)
 const busyId = ref<string | null>(null)
 const addedId = ref<string | null>(null)
 const toast = ref<{ text: string; isError: boolean } | null>(null)
@@ -144,7 +143,7 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined
 let addedTimer: ReturnType<typeof setTimeout> | undefined
 
 const mealLabel = computed(() => t(`meals.${props.mealType}`))
-const meals = computed(() => mealsQuery.data.value ?? [])
+const meals = computed(() => uniqueMealsByName(mealsQuery.data.value ?? []))
 const recentMeals = computed(() => buildRecentMeals(meals.value, historyQuery.data.value ?? []))
 const isLoading = computed(() => mealsQuery.isPending.value && !mealsQuery.isFetched.value)
 
@@ -200,7 +199,7 @@ async function onAdd(meal: MealWithIngredients): Promise<void> {
   busyId.value = meal.id
 
   try {
-    await addToToday.mutateAsync({ userId: id, mealId: meal.id, mealType: props.mealType })
+    await addToToday.mutateAsync({ userId: id, mealId: meal.id, mealType: props.mealType, date: props.date })
     clearTimeout(addedTimer)
     addedId.value = meal.id
     addedTimer = setTimeout(() => {
@@ -220,26 +219,6 @@ function toggleFavorite(meal: MealWithIngredients): void {
 
   if (id) {
     toggleFavoriteMutation.mutate({ userId: id, mealId: meal.id, isFavorite: !meal.isFavorite })
-  }
-}
-
-async function onDuplicate(meal: MealWithIngredients): Promise<void> {
-  const id = userId.value
-
-  if (!id) {
-    return
-  }
-
-  commitPendingDelete()
-  busyId.value = meal.id
-
-  try {
-    await duplicateMeal.mutateAsync({ userId: id, mealId: meal.id, copyLabel: t('meals.myMeals.copySuffix') })
-    showToast(t('meals.myMeals.duplicateSuccess'))
-  } catch (error) {
-    showToast(errorText(error), true)
-  } finally {
-    busyId.value = null
   }
 }
 

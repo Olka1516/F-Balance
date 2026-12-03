@@ -10,7 +10,7 @@ export const AI_LIMITS = {
   photoAllowedMime: ['image/jpeg', 'image/png', 'image/webp'] as const,
   providerTimeoutMs: 30_000,
   providerMaxRetries: 1,
-  maxOutputTokens: 4_000,
+  maxOutputTokens: 1_000,
 } as const
 
 /**

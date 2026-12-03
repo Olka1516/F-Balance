@@ -41,7 +41,7 @@ import '@/styles/components/next-meal-card.css'
 
 const props = defineProps<{
   remainingCalories: number | null
-  todayMealIds: ReadonlySet<string>
+  todayMealNames: ReadonlySet<string>
   dayKey: string
 }>()
 
@@ -56,7 +56,7 @@ const mealType = resolveMealTypeFromHour(new Date().getHours())
 const suggestions = computed(() =>
   suggestNextMeals({
     meals: mealsQuery.data.value ?? [],
-    todayMealIds: props.todayMealIds,
+    todayMealNames: props.todayMealNames,
     remainingCalories: props.remainingCalories,
     mealType,
     dayKey: props.dayKey,

@@ -124,6 +124,11 @@ export const SAVED_MEAL_SORTS = ['recent', 'newest', 'calories'] as const
 export type SavedMealSort = (typeof SAVED_MEAL_SORTS)[number]
 
 /**
+ * Saved meals open sorted by creation date, newest first.
+ */
+export const SAVED_MEAL_SORT_DEFAULT: SavedMealSort = 'newest'
+
+/**
  * How long a deleted meal can still be restored with "Undo" before it is removed.
  */
 export const SAVED_MEAL_UNDO_MS = 5_000

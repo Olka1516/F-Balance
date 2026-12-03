@@ -68,3 +68,13 @@ export const MACRO_KCAL_FAT = 9
  * A day counts as "within target" when calories are inside ±this share of the target.
  */
 export const PROGRESS_TARGET_TOLERANCE = 0.1
+
+/**
+ * Share of maintenance calories within which intake counts as keeping weight.
+ */
+export const PROGRESS_BALANCE_TOLERANCE = 0.05
+
+/**
+ * Approximate energy in one kilogram of body weight change, in kcal.
+ */
+export const KCAL_PER_KG_BODY_WEIGHT = 7700

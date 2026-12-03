@@ -13,8 +13,8 @@ import {
 import {
   addMealToToday,
   createManualMeal,
+  deleteDailyEntry,
   deleteUserMeal,
-  duplicateUserMeal,
   fetchDailyEntriesForDate,
   fetchDailyEntriesInRange,
   fetchUserMeal,
@@ -100,6 +100,7 @@ export function useSaveManualMealMutation() {
       mealId?: string
       input: ManualMealInput
       logToToday?: boolean
+      date?: string
     }): Promise<MealWithIngredients> => {
       const result = payload.mealId
         ? await updateManualMeal(payload.userId, payload.mealId, payload.input)
@@ -110,7 +111,10 @@ export function useSaveManualMealMutation() {
       }
 
       if (!payload.mealId && payload.logToToday) {
-        await addMealToToday(payload.userId, result.data.id)
+        await addMealToToday(payload.userId, result.data.id, {
+          mealType: payload.input.mealType,
+          date: payload.date,
+        })
       }
 
       return result.data
@@ -142,38 +146,6 @@ export function useDeleteMealMutation() {
       }
     },
     onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({
-        queryKey: [...MEALS_QUERY_KEY, variables.userId],
-      })
-    },
-  })
-}
-
-/**
- * Duplicates a meal and refreshes the list.
- */
-export function useDuplicateMealMutation() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: async (payload: {
-      userId: string
-      mealId: string
-      copyLabel: string
-    }) => {
-      const result = await duplicateUserMeal(
-        payload.userId,
-        payload.mealId,
-        payload.copyLabel,
-      )
-
-      if (!result.ok) {
-        throw new Error(result.code)
-      }
-
-      return result.data
-    },
-    onSuccess: (_meal, variables) => {
       void queryClient.invalidateQueries({
         queryKey: [...MEALS_QUERY_KEY, variables.userId],
       })
@@ -235,12 +207,13 @@ export function useAddMealToTodayMutation() {
       userId: string
       mealId: string
       mealType?: MealType | null
+      date?: string
     }) => {
-      const result = await addMealToToday(
-        payload.userId,
-        payload.mealId,
-        payload.mealType ?? null,
-      )
+      const result = await addMealToToday(payload.userId, payload.mealId, {
+        mealType: payload.mealType ?? null,
+        date: payload.date,
+        copy: true,
+      })
 
       if (!result.ok) {
         throw new Error(result.code)
@@ -249,13 +222,33 @@ export function useAddMealToTodayMutation() {
       return result.data
     },
     onSuccess: (_entry, variables) => {
-      const today = formatLocalDate(new Date())
-
       void queryClient.invalidateQueries({
-        queryKey: [...DAILY_ENTRIES_QUERY_KEY, variables.userId, today],
+        queryKey: [...DAILY_ENTRIES_QUERY_KEY, variables.userId],
       })
       void queryClient.invalidateQueries({
-        queryKey: [...DAILY_ENTRIES_QUERY_KEY, variables.userId, 'week'],
+        queryKey: [...MEALS_QUERY_KEY, variables.userId],
+      })
+    },
+  })
+}
+
+/**
+ * Removes a diary entry and refreshes every cached day of that user.
+ */
+export function useDeleteDailyEntryMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (payload: { userId: string; entryId: string }) => {
+      const result = await deleteDailyEntry(payload.userId, payload.entryId)
+
+      if (!result.ok) {
+        throw new Error(result.code)
+      }
+    },
+    onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({
+        queryKey: [...DAILY_ENTRIES_QUERY_KEY, variables.userId],
       })
     },
   })

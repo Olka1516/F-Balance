@@ -16,6 +16,7 @@ export type Meal = {
   fat: number
   carbs: number
   isFavorite: boolean
+  createdAt: string
   updatedAt: string
 }
 

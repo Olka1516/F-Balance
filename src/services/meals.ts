@@ -19,6 +19,7 @@ import type {
   ManualMealInput,
   MealWithIngredients,
 } from '@/types'
+import { toPerHundredGrams } from '@/utils/macros'
 import {
   buildManualMealNutrition,
   mapMealWithIngredientsRow,
@@ -39,6 +40,7 @@ const MEAL_SELECT = `
   fat,
   carbs,
   is_favorite,
+  created_at,
   updated_at,
   meal_ingredients (
     id,
@@ -82,7 +84,7 @@ export async function fetchUserMeals(
     .from('meals')
     .select(MEAL_SELECT)
     .eq('user_id', userId)
-    .order('updated_at', { ascending: false })
+    .order('created_at', { ascending: false })
 
   if (error) {
     return { ok: false, code: mapMealErrorCode(error) }
@@ -303,36 +305,24 @@ export async function deleteUserMeal(
 }
 
 /**
- * Duplicates a meal with new food/ingredient rows.
+ * Creates an independent copy of a meal so later edits of one never touch the other.
  */
-export async function duplicateUserMeal(
+function copyMeal(
   userId: string,
-  mealId: string,
-  copyLabel: string,
+  source: MealWithIngredients,
 ): Promise<MealActionResult<MealWithIngredients>> {
-  const existing = await fetchUserMeal(userId, mealId)
+  const amountGrams = source.ingredients[0]?.amount || source.totalWeight
+  const perHundred = (value: number) => toPerHundredGrams(value, amountGrams)
 
-  if (!existing.ok) {
-    return existing
-  }
-
-  if (!existing.data || existing.data.ingredients.length === 0) {
-    return { ok: false, code: 'notFound' }
-  }
-
-  const source = existing.data
-  const ingredient = source.ingredients[0]
-  const portion = {
-    name: `${source.name} (${copyLabel})`,
+  return createManualMeal(userId, {
+    name: source.name,
     mealType: source.mealType,
-    amountGrams: ingredient.amount,
-    calories: source.calories,
-    protein: source.protein,
-    fat: source.fat,
-    carbs: source.carbs,
-  }
-
-  return createManualMeal(userId, portion)
+    amountGrams,
+    calories: perHundred(source.calories),
+    protein: perHundred(source.protein),
+    fat: perHundred(source.fat),
+    carbs: perHundred(source.carbs),
+  })
 }
 
 /**
@@ -406,15 +396,22 @@ export async function fetchDailyEntriesInRange(
 }
 
 /**
- * Logs a saved meal into today's daily entries.
+ * Logs a meal into the diary for a given day (today by default).
+ * With `copy`, the entry gets its own copy of the meal, so editing that day's
+ * entry never changes other days that used the same saved meal.
  */
 export async function addMealToToday(
   userId: string,
   mealId: string,
-  mealType: MealType | null = null,
-  date = formatLocalDate(new Date()),
-  servings = DAILY_ENTRY_DEFAULT_SERVINGS,
+  options: {
+    mealType?: MealType | null
+    date?: string
+    copy?: boolean
+  } = {},
 ): Promise<MealActionResult<DailyEntry>> {
+  const mealType = options.mealType ?? null
+  const date = options.date ?? formatLocalDate(new Date())
+
   const readiness = getSupabaseReadiness()
 
   if (!readiness.ready) {
@@ -431,19 +428,31 @@ export async function addMealToToday(
     return { ok: false, code: 'notFound' }
   }
 
+  const copy: MealActionResult<MealWithIngredients> = options.copy
+    ? await copyMeal(userId, { ...owned.data, mealType: mealType ?? owned.data.mealType })
+    : { ok: true, data: owned.data }
+
+  if (!copy.ok) {
+    return copy
+  }
+
   const { data, error } = await getLiveSupabase()
     .from('daily_entries')
     .insert({
       user_id: userId,
-      meal_id: mealId,
+      meal_id: copy.data.id,
       entry_date: date,
-      amount: servings,
+      amount: DAILY_ENTRY_DEFAULT_SERVINGS,
       meal_type: mealType,
     })
     .select('id, user_id, meal_id, entry_date, amount, meal_type, created_at')
     .single()
 
   if (error || !data) {
+    if (options.copy) {
+      await deleteUserMeal(userId, copy.data.id)
+    }
+
     return { ok: false, code: mapMealErrorCode(error ?? { message: 'unknown' }) }
   }
 
@@ -459,6 +468,32 @@ export async function addMealToToday(
       createdAt: data.created_at,
     },
   }
+}
+
+/**
+ * Removes one diary entry; the saved meal itself stays.
+ */
+export async function deleteDailyEntry(
+  userId: string,
+  entryId: string,
+): Promise<MealActionResult<null>> {
+  const readiness = getSupabaseReadiness()
+
+  if (!readiness.ready) {
+    return createSupabaseFailure(readiness.code)
+  }
+
+  const { error } = await getLiveSupabase()
+    .from('daily_entries')
+    .delete()
+    .eq('id', entryId)
+    .eq('user_id', userId)
+
+  if (error) {
+    return { ok: false, code: mapMealErrorCode(error) }
+  }
+
+  return { ok: true, data: null }
 }
 
 /**

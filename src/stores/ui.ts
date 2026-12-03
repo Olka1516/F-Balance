@@ -5,6 +5,7 @@ export const useUiStore = defineStore('ui', () => {
   const isModalOpen = ref(false)
   const isSidebarOpen = ref(false)
   const activeTab = ref('')
+  const selectedDay = ref('')
 
   function openModal(): void {
     isModalOpen.value = true
@@ -38,10 +39,18 @@ export const useUiStore = defineStore('ui', () => {
     activeTab.value = ''
   }
 
+  /**
+   * Remembers the day open on Today so adding food from anywhere logs to it.
+   */
+  function setSelectedDay(day: string): void {
+    selectedDay.value = day
+  }
+
   return {
     isModalOpen,
     isSidebarOpen,
     activeTab,
+    selectedDay,
     openModal,
     closeModal,
     toggleModal,
@@ -50,5 +59,6 @@ export const useUiStore = defineStore('ui', () => {
     toggleSidebar,
     setActiveTab,
     clearActiveTab,
+    setSelectedDay,
   }
 })

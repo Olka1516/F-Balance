@@ -1,0 +1,71 @@
+.progress-balance {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+}
+
+.progress-balance__label {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.progress-balance__trend {
+  color: var(--color-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.progress-balance__meta {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.progress-balance__goal {
+  color: var(--color-success);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.progress-balance__goal--off {
+  color: var(--color-error);
+}
+
+.progress-balance__macros {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+}
+
+.progress-balance__macro {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-sm);
+}
+
+.progress-balance__macro-name {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.progress-balance__macro-value {
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.progress-balance__macro--onTarget .progress-balance__macro-value {
+  color: var(--color-success);
+}

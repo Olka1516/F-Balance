@@ -61,6 +61,6 @@ export const APP_NAV_ITEMS: ReadonlyArray<{
 ]
 
 /**
- * Dashboard query parameter that opens a specific day (YYYY-MM-DD).
+ * Query parameter for a specific day (YYYY-MM-DD) on Today and on Add food.
  */
 export const DASHBOARD_DATE_QUERY = 'date'

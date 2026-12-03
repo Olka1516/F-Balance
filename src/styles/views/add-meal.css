@@ -251,3 +251,10 @@
   background: var(--color-on-dark);
   color: var(--color-text);
 }
+
+.add-meal-page__day {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+  text-align: center;
+}

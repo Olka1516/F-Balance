@@ -31,13 +31,14 @@
               v-for="group in summary.groups"
               :key="group.mealType"
               :group="group"
+              :date="selectedDate"
             />
           </ul>
 
           <NextMealCard
             v-if="isToday"
             :remaining-calories="summary.remaining"
-            :today-meal-ids="todayMealIds"
+            :today-meal-names="todayMealNames"
             :day-key="selectedDate"
           />
         </section>
@@ -47,9 +48,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppLoader from '@/components/common/AppLoader.vue'
 import AppPageShell from '@/components/common/AppPageShell.vue'
 import DashboardDateNav from '@/components/dashboard/DashboardDateNav.vue'
@@ -63,22 +64,41 @@ import { MEAL_TYPES } from '@/constants/meals'
 import { DASHBOARD_DATE_QUERY } from '@/constants/routes'
 import { useDailyEntriesForDateQuery } from '@/queries/meals'
 import { useProfileQuery } from '@/queries/profile'
+import { useUiStore } from '@/stores/ui'
 import {
   buildDashboardDaySummary,
   formatLocalDateKey,
-  parseLocalDateKey,
+  formatDayLabel,
+  resolveDateQuery,
 } from '@/utils/dashboard'
 import { resolveMealErrorI18nKey } from '@/utils/mealErrors'
+import { mealNameKey } from '@/utils/savedMeals'
 import '@/styles/views/dashboard.css'
 
 const { t } = useI18n()
 const { currentLocale } = useLocale()
 const { user } = useAuth()
 const userId = computed(() => user.value?.id)
-const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const todayKey = formatLocalDateKey(new Date())
 const route = useRoute()
-const selectedDate = ref(resolveInitialDate())
+const router = useRouter()
+const selectedDate = ref(resolveDateQuery(route.query[DASHBOARD_DATE_QUERY], todayKey))
+
+const ui = useUiStore()
+
+watch(selectedDate, (date) => {
+  ui.setSelectedDay(date)
+
+  const query = { ...route.query }
+
+  if (date === todayKey) {
+    delete query[DASHBOARD_DATE_QUERY]
+  } else {
+    query[DASHBOARD_DATE_QUERY] = date
+  }
+
+  void router.replace({ query })
+}, { immediate: true })
 
 const profileQuery = useProfileQuery(userId)
 const entriesQuery = useDailyEntriesForDateQuery(userId, selectedDate)
@@ -124,8 +144,8 @@ const summary = computed(() =>
 
 const isToday = computed(() => selectedDate.value === todayKey)
 
-const todayMealIds = computed(
-  () => new Set((entriesQuery.data.value ?? []).map((entry) => entry.mealId)),
+const todayMealNames = computed(
+  () => new Set((entriesQuery.data.value ?? []).map((entry) => mealNameKey(entry.meal.name))),
 )
 
 const macroTargets = computed(() => ({
@@ -134,23 +154,11 @@ const macroTargets = computed(() => ({
   carbs: profileQuery.data.value?.dailyCarbs ?? null,
 }))
 
-function resolveInitialDate(): string {
-  const value = route.query[DASHBOARD_DATE_QUERY]
-
-  return typeof value === 'string' && DATE_KEY_PATTERN.test(value) && value <= todayKey
-    ? value
-    : todayKey
-}
-
 const pageTitle = computed(() => {
   if (isToday.value) {
     return t('dashboard.title')
   }
 
-  return new Intl.DateTimeFormat(currentLocale.value, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(parseLocalDateKey(selectedDate.value))
+  return formatDayLabel(selectedDate.value, currentLocale.value)
 })
 </script>

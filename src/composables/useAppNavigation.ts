@@ -1,6 +1,7 @@
 import { useRouter } from 'vue-router'
 import type { MealType } from '@/constants/meals'
-import { ROUTE_NAMES } from '@/constants/routes'
+import { DASHBOARD_DATE_QUERY, ROUTE_NAMES } from '@/constants/routes'
+import { formatLocalDateKey } from '@/utils/dashboard'
 
 /**
  * Navigates to main auth-related app routes.
@@ -37,21 +38,31 @@ export function useAppNavigation() {
   }
 
   /**
-   * Opens the dashboard.
+   * Builds the day query, left out for today so links stay clean.
    */
-  function goToDashboard(): void {
-    router.push({ name: ROUTE_NAMES.dashboard })
+  function dateQuery(date?: string): Record<string, string> {
+    return date && date !== formatLocalDateKey(new Date())
+      ? { [DASHBOARD_DATE_QUERY]: date }
+      : {}
   }
 
   /**
-   * Opens the add-food screen, optionally editing a meal or targeting a meal slot.
+   * Opens the dashboard, optionally on a specific day.
    */
-  function goToAddMeal(mealId?: string, mealType?: MealType): void {
+  function goToDashboard(date?: string): void {
+    router.push({ name: ROUTE_NAMES.dashboard, query: dateQuery(date) })
+  }
+
+  /**
+   * Opens the add-food screen, optionally editing a meal, targeting a meal slot or a day.
+   */
+  function goToAddMeal(mealId?: string, mealType?: MealType, date?: string): void {
     router.push({
       name: ROUTE_NAMES.addMeal,
       query: {
         ...(mealId ? { mealId } : {}),
         ...(mealType ? { mealType } : {}),
+        ...dateQuery(date),
       },
     })
   }
